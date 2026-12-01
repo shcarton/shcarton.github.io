@@ -1,0 +1,70 @@
+{% extends "page.html" %}
+{% set limit = MAX_AUTHOR_LIMIT %}
+{% block article %}
+<a href="https://scholar.google.com/citations?user={{ SCHOLAR_USERID }}" title="Google Scholar">Google Scholar</a>
+<div class="publications">
+{% for year, pubs in publications %}
+  <h2 class="year">{{ year }}</h2>
+  <ol class="bibliography">
+  {% for p in pubs %}
+    <li>
+      <div class="row">
+        <div class="col-sm-2 abbr"></div>
+        <div id="{{ p.key }}" class="col-sm-8">
+          <div class="title">{{ p.title }}</div>
+          <div class="author">
+            {%- for a in p.authors[:limit] -%}
+              {%- if p.authors|length > 1 -%}
+                {%- if not loop.first %},&nbsp;{% endif -%}
+                {%- if loop.last and p.authors|length <= limit %}and&nbsp;{% endif -%}
+              {%- endif -%}
+              {%- if a.is_self %}<em>{{ a.name }}</em>{% else %}{{ a.name }}{% endif -%}
+            {%- endfor -%}
+            {%- set more = p.authors|length - limit -%}
+            {%- if more > 0 -%}
+              {%- set hide_text = more ~ ' more author' ~ ('s' if more > 1 else '') -%}
+              , and
+              <span class="more-authors" title="click to view {{ hide_text }}"
+                    data-hide="{{ hide_text }}"
+                    data-show="{{ p.authors[limit:] | map(attribute='name') | join(', ') }}">{{ hide_text }}</span>
+            {%- endif %}
+          </div>
+          <div class="periodical">
+            {% if p.venue %}<em>{{ p.venue }}</em>{% endif %}{% if p.month_name %} {{ p.month_name }}{% endif %} {{ p.year }}
+          </div>
+          <div class="links">
+            {% if p.abstract %}<a class="abstract btn btn-sm z-depth-0" role="button">Abs</a>{% endif %}
+            {% if p.url %}<a href="{{ p.url }}" class="btn btn-sm z-depth-0" role="button">HTML</a>{% endif %}
+            {% if p.pdf %}<a href="{{ SITEURL }}/assets/pdf/{{ p.pdf | urlencode }}" class="btn btn-sm z-depth-0" role="button">PDF</a>{% endif %}
+          </div>
+          {% if p.abstract %}
+          <div class="abstract hidden">
+            <p>{{ p.abstract }}</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </li>
+  {% endfor %}
+  </ol>
+{% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Reveal the hidden co-authors with the same typing animation al-folio used.
+  $(function () {
+    $('.more-authors').on('click', function () {
+      var el = $(this);
+      el.attr('title', '');
+      var target = el.text() === el.data('hide') ? el.data('show') : el.data('hide');
+      var i = 0;
+      var timer = setInterval(function () {
+        el.text(target.substring(0, i + 1));
+        if (++i === target.length) clearInterval(timer);
+      }, 10);
+    });
+  });
+</script>
+{% endblock %}

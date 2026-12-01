@@ -9,3 +9,8 @@ _site
 Gemfile.lock
 vendor
 
+
+# Pelican build output and caches
+output/
+cache/
+__pycache__/
