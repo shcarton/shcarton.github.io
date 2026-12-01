@@ -1,0 +1,23 @@
+/* Additions on top of the compiled al-folio theme (main.css). */
+
+/* Syllabus tables: same look as the old ".tg" tables, applied to every
+   Markdown table in page content. */
+article table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  margin-bottom: 1rem;
+}
+article table td,
+article table th {
+  border: 1px solid black;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+  padding: 10px 5px;
+  word-break: normal;
+  text-align: left;
+  vertical-align: top;
+}
+article table th {
+  font-weight: normal;
+}
